@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../models/moisture_outlook.dart';
+import '../models/value_of_gain.dart';
 
 // Fetches the HC published data that backs the iOS dashboard cards:
 //  • per-county moisture JSON  (<county>.json)
@@ -309,6 +310,13 @@ class MontanaAuctionSnapshot {
   final int replacementHead;
   final String narrative;
 
+  /// Feeder-steer weight bands out of the report `summary` block, keyed the
+  /// way the pipeline writes them ("550_599"). Carries the pipeline's own
+  /// `thin` flag so a screen can say an average is noisy rather than drop it.
+  /// Empty when the report has no summary — the older Billings fallback file
+  /// does not carry one.
+  final Map<String, ValueOfGainBand> steerBands;
+
   const MontanaAuctionSnapshot({
     required this.auction,
     required this.reportId,
@@ -318,6 +326,7 @@ class MontanaAuctionSnapshot {
     required this.slaughterHead,
     required this.replacementHead,
     required this.narrative,
+    this.steerBands = const {},
   });
 
   int get classifiedHead => feederHead + slaughterHead + replacementHead;
@@ -344,7 +353,21 @@ class MontanaAuctionSnapshot {
       slaughterHead: head('slaughter'),
       replacementHead: head('replacement'),
       narrative: (j['narrative'] ?? '').toString(),
+      steerBands: _steerBands(j),
     );
+  }
+
+  static Map<String, ValueOfGainBand> _steerBands(Map<String, dynamic> j) {
+    final summary = j['summary'];
+    if (summary is! Map) return const {};
+    final steers = summary['steers'];
+    if (steers is! Map) return const {};
+    final out = <String, ValueOfGainBand>{};
+    steers.forEach((key, raw) {
+      final band = ValueOfGainBand.fromJson(key.toString(), raw);
+      if (band != null) out[key.toString()] = band;
+    });
+    return out;
   }
 }
 

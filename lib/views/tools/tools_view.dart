@@ -54,13 +54,11 @@ class _ToolsViewState extends State<ToolsView> {
                 ),
                 const SizedBox(width: 12),
                 _ToolCard(
-                  title: 'Shipping',
-                  subtitle: 'Plan ship dates',
-                  icon: Icons.local_shipping,
-                  color: Colors.orange,
-                  onTap: () {
-                    // Shipping planner
-                  },
+                  title: 'Value of Gain',
+                  subtitle: 'Do added pounds pay?',
+                  icon: Icons.trending_up,
+                  color: AppTheme.hcForest,
+                  onTap: () => context.push('/tools/value-of-gain'),
                 ),
               ],
             ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../providers/providers.dart';
@@ -59,9 +60,55 @@ class _MarketViewState extends ConsumerState<MarketView> {
             SizedBox(height: 16),
             _MontanaAuctionsLiveCard(),
             SizedBox(height: 16),
+            _ValueOfGainCard(),
+            SizedBox(height: 16),
             _VideoAuctionCard(),
             SizedBox(height: 16),
             _PriceAlertsCard(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// MARK: - Value of gain entry
+//
+// The way into the calculator from the Market tab, where the two weight-band
+// prices it starts from are already on screen. Mirrors `ValueOfGainCard` on
+// iOS; the tool itself lives in `views/tools/value_of_gain_view.dart`.
+
+class _ValueOfGainCard extends StatelessWidget {
+  const _ValueOfGainCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => context.push('/tools/value-of-gain'),
+      borderRadius: BorderRadius.circular(AppTheme.cardCornerRadius),
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: const [
+                Expanded(
+                  child: _CardTitle(
+                    icon: Icons.trending_up,
+                    title: 'Value of gain',
+                  ),
+                ),
+                Icon(Icons.chevron_right,
+                    size: 18, color: AppTheme.hcMutedBrown),
+              ],
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Sell these calves, or put more weight on them? A lower price '
+              'per hundredweight on heavier calves does not mean weight does '
+              "not pay. Starts from this week's Montana bands.",
+              style: TextStyle(fontSize: 14, height: 1.4, color: AppTheme.hcInk),
+            ),
           ],
         ),
       ),
